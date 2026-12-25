@@ -35,7 +35,7 @@
 
 Через обмеження GitHub на розмір файлів ваги моделей і готові LoRA-адаптери винесено на Google Drive:
 
-- 📦 **Готові GGUF-адаптери (`piano_lora.gguf`, `trio_lora.gguf`) для швидкого тестування:** 👉 [**Завантажити з Google Drive**]([https://drive.google.com/ВСТАВТЕ_ПОСИЛАННЯ](https://drive.google.com/file/d/1EEzlGR7SzRBvHJZnAazFhcN3yVrnxXt3/view?usp=sharing))
+- 📦 **Готові GGUF-адаптери (`piano_lora.gguf`, `trio_lora.gguf`) для швидкого тестування:** 👉 [**Завантажити з Google Drive**](https://drive.google.com/file/d/1EEzlGR7SzRBvHJZnAazFhcN3yVrnxXt3/view?usp=sharing)
 - 🧠 **Базова модель:** `gemma-3-4b-it-Q4_K_M.gguf` (завантажте з Hugging Face або з архіву за посиланням вище).
 
 Помістіть файли в папку `./model/` у корені репозиторію:
