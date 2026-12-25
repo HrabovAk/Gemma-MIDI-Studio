@@ -14,38 +14,43 @@
   - `piano` — соло-фортепіано (`P0`, без ударних);
   - `trio` — ансамбль до 3 інструментів з ударними (`P0..P127`, `DR`).
 - **Компактний текстовий формат MIDI (`midi_codec.py`):** двосторонній детермінований кодек без розширення словника токенізатора Gemma, з очищенням накладань однакових нот та автоматичним зсувом тактів під час склеювання продовження.
-- **Вебінтерфейс на Gradio (`app.py`):** перемикання LoRA через `POST /lora-adapters` без перезавантаження базової моделі, аудіопрев'ю префікса, рендеринг у `.wav` через **FluidSynth** (з graceful fallback у `.mid`), а також вбудований текстовий редактор нот із миттєвим перерендерингом.
+- **Вебінтерфейс на Gradio (`app_3_uk.py`):** перемикання LoRA через `POST /lora-adapters` без перезавантаження базової моделі, аудіопрев'ю префікса, рендеринг у `.wav` через **FluidSynth** (з graceful fallback у `.mid`), а також вбудований текстовий редактор нот із миттєвим перерендерингом.
 
 ## Структура репозиторію
 
 ```text
 .
-├── app.py                     # Вебзастосунок (Gradio UI + менеджер llama-server)
+├── app_3_uk.py                # Вебзастосунок (Gradio UI + менеджер llama-server)
 ├── midi_codec.py              # Двосторонній кодек MIDI <-> компактний текст (Note-List)
 ├── build_midicaps_parquet.py  # Потокове збирання датасетів з amaai-lab/MidiCaps у Parquet
 ├── train_gemma_midi.py        # QLoRA/rsLoRA-донавчання Gemma 3 4B-IT через Unsloth + TRL
 ├── requirements.txt           # Залежності Python
 ├── data_piano/                # Підготовлений Parquet-датасет для соло-фортепіано (train/val)
 ├── data_trio/                 # Підготовлений Parquet-датасет для ансамблів <= 3 інстр. + DR
-├── llama_bin/                 # Збірка llama.cpp (llama-server.exe та необхідні бібліотеки)
-└── model/                     # (створюється локально) Базова GGUF-модель і GGUF-адаптери LoRA
+├── llama_bin/                 # (завантажується з Google Drive) Збірка llama.cpp (llama-server.exe та бібліотеки)
+└── model/                     # (завантажується з Google Drive) Базова GGUF-модель і GGUF-адаптери LoRA
 ```
 
-## Готові ваги (Pre-trained LoRA & Base Model)
+## Готові ваги та бінарні файли `llama.cpp` (Google Drive)
 
-Через обмеження GitHub на розмір файлів ваги моделей і готові LoRA-адаптери винесено на Google Drive:
+Через обмеження GitHub на розмір файлів ваги моделей, навчені LoRA-адаптери та бінарну збірку `llama_bin` винесено на Google Drive:
 
-- 📦 **Готові GGUF-адаптери (`piano_lora.gguf`, `trio_lora.gguf`) для швидкого тестування:** 👉 [**Завантажити з Google Drive**](https://drive.google.com/file/d/1EEzlGR7SzRBvHJZnAazFhcN3yVrnxXt3/view?usp=sharing)
-- 🧠 **Базова модель:** `gemma-3-4b-it-Q4_K_M.gguf` (завантажте з Hugging Face або з архіву за посиланням вище).
+- 📦 **Архів із `model/` (`gemma-3-4b-it-Q4_K_M.gguf`, `piano_lora.gguf`, `trio_lora.gguf`) та `llama_bin/` (`llama-server.exe` + бібліотеки):** 👉 [**Завантажити з Google Drive**](https://drive.google.com/drive/folders/1tVsA28S2dPtj9G9UgdvU59HFRAOSTF_n?usp=sharing)
 
-Помістіть файли в папку `./model/` у корені репозиторію:
+Завантажте та розпакуйте папки `llama_bin/` і `model/` у корінь репозиторію:
 
 ```text
-model/
-├── gemma-3-4b-it-Q4_K_M.gguf
-├── piano_lora.gguf
-└── trio_lora.gguf
+.
+├── llama_bin/
+│   ├── llama-server.exe
+│   └── *.dll
+└── model/
+    ├── gemma-3-4b-it-Q4_K_M.gguf
+    ├── piano_lora.gguf
+    └── trio_lora.gguf
 ```
+
+*(Для Linux/macOS замість `llama_bin` із Google Drive можна використати власну збірку `llama-server` і вказати шлях до неї через прапорець `--llama-server`.)*
 
 ## Швидкий старт (локальний запуск для тестування)
 
@@ -59,16 +64,20 @@ pip install gradio pretty_midi
 
 *(Якщо ви плануєте також запускати навчання або перезбирати датасети на GPU з CUDA, встановіть повний стек: `pip install -r requirements.txt`.)*
 
-### 2. Встановлення FluidSynth і SoundFont (опціонально, для прослуховування WAV у браузері)
+### 2. Завантаження `llama_bin/` та `model/`
+
+Завантажте обидві папки з [Google Drive](https://drive.google.com/drive/folders/1tVsA28S2dPtj9G9UgdvU59HFRAOSTF_n?usp=sharing) та покладіть їх у корінь проєкту, як показано в розділі вище.
+
+### 3. Встановлення FluidSynth і SoundFont (опціонально, для прослуховування WAV у браузері)
 
 - Встановіть **FluidSynth** і додайте його до `PATH`.
 - Покладіть будь-який General MIDI SoundFont (наприклад, `FluidR3_GM.sf2` або `GeneralUser_GS.sf2`) у корінь проєкту — застосунок знайде його автоматично.
 - Без FluidSynth застосунок також працює: він зберігає та віддає готовий `.mid`-файл.
 
-### 3. Запуск студії
+### 4. Запуск студії
 
 ```bash
-python app.py --lora-scale 5.657
+python app_3_uk.py --lora-scale 5.657
 ```
 
 Після запуску відкрийте у браузері `http://127.0.0.1:7860`. Сервер `llama-server` автоматично підніметься з `./llama_bin/` на порту `8081` під час першої генерації (або одразу під час старту, якщо додати прапорець `--preload`).
